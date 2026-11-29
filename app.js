@@ -8,7 +8,7 @@
 
 const STORAGE_KEY = 'shenye.reader.state.v1';
 const LEGACY_STORAGE_KEY = 'shiye.reader.state.v1';
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '2.0.0';
 const FONT_SIZE_MIN = 14;
 const FONT_SIZE_MAX = 20;
 const FONT_SIZE_DEFAULT = 16;
@@ -71,6 +71,146 @@ const SYSTEM_COVERS = [
   { id: 'folded-page', label: '折页', src: 'assets/covers/cover-06.jpg' }
 ];
 
+const RECOMMENDATION_POOL = [
+  { title: '活着', author: '余华', genre: '文学', description: '一个人和他命运之间的相互讲述。苦难没有被浪漫化，活着本身成了最朴素的答案。', quote: '人是为了活着本身而活着，而不是为了活着之外的任何事物而活着。' },
+  { title: '我与地坛', author: '史铁生', genre: '文学', description: '在废园里与命运对坐，把伤残、母亲和时间写成一条缓慢的河。适合在安静的时候重读。', quote: '死是一件不必急于求成的事，死是一个必然会降临的节日。' },
+  { title: '霍乱时期的爱情', author: '加西亚·马尔克斯', genre: '文学', description: '一场跨越半个世纪的等待。爱情被写成执念、习惯、衰老与重新出发的总和。', quote: '一个人可以为另一个人等待五十三年七个月零十一天。' },
+  { title: '月亮与六便士', author: '毛姆', genre: '文学', description: '一个体面中年人突然抛下一切去画画。理想并不高尚，它更像一种无法拒绝的召唤。', quote: '满地都是六便士，他却抬头看见了月亮。' },
+  { title: '局外人', author: '阿尔贝·加缪', genre: '文学', description: '一个人因为没有在母亲葬礼上哭而被审判。冷漠背后，是人与世界之间巨大的错位。', quote: '今天，妈妈死了。也许是昨天，我不知道。' },
+  { title: '额尔古纳河右岸', author: '迟子建', genre: '文学', description: '一位鄂温克族老人讲述民族与森林的百年迁徙。自然、死亡与记忆在文字里缓慢发光。', quote: '我是雨和雪的老熟人了，我有九十岁了。' },
+  { title: '小径分岔的花园', author: '豪尔赫·路易斯·博尔赫斯', genre: '文学', description: '一座花园、一部小说和无限分岔的时间。薄薄一本，却足以改变你看待选择的方式。', quote: '时间永远分岔，通向无数的未来。' },
+
+  { title: '万历十五年', author: '黄仁宇', genre: '历史', description: '从看似平淡的一年切入，看见明代制度如何一点点失去弹性。历史不是结论，而是结构。', quote: '万历十五年，表面上四海升平，实际上已经走到了尽头。' },
+  { title: '枪炮、病菌与钢铁', author: '贾雷德·戴蒙德', genre: '历史', description: '为什么是某些文明扩张到全世界？答案藏在地理、作物、病菌与大陆轴线的差异里。', quote: '历史之所以不同，是因为环境不同，而不是因为人种不同。' },
+  { title: '显微镜下的大明', author: '马伯庸', genre: '历史', description: '从基层档案里打捞普通人的税粮、诉讼与生计。宏大历史在细节里露出真实的纹理。', quote: '历史不只是帝王将相，也是无数普通人的账本。' },
+  { title: '人类群星闪耀时', author: '斯蒂芬·茨威格', genre: '历史', description: '十四个决定历史的瞬间。个人在时代拐点上的犹豫、勇气与偶然，被写得像小说一样紧。', quote: '一个人生命中的最大幸运，莫过于在他年富力强时发现了自己的使命。' },
+  { title: '翦商', author: '李硕', genre: '历史', description: '从考古与甲骨文重新理解商周之变。它让“中国文明从哪里来”这个问题重新变得具体。', quote: '商周之变，是中国文明的一次深层转折。' },
+
+  { title: '乡土中国', author: '费孝通', genre: '经济与社科', description: '用“差序格局”“礼治秩序”等概念，解释中国人情社会的底层结构。篇幅短，后劲长。', quote: '从基层上看去，中国社会是乡土性的。' },
+  { title: '可能性的艺术', author: '刘瑜', genre: '经济与社科', description: '用比较政治的视角看制度、国家能力与公共选择。不急着站队，先学会看见条件。', quote: '政治是可能性的艺术。' },
+  { title: '叫魂', author: '孔飞力', genre: '经济与社科', description: '一场“妖术恐慌”如何席卷盛世。权力、谣言与普通人的恐惧，在档案里彼此缠绕。', quote: '一个关于盛世妖术的故事，也是一次对权力与恐惧的凝视。' },
+  { title: '扫地出门', author: '马修·德斯蒙德', genre: '经济与社科', description: '八个家庭在房租、驱逐与贫困之间挣扎。它把结构性问题还原成一个个具体的日子。', quote: '贫穷不是一个人的失败，而是一整套结构的合谋。' },
+  { title: '创新者的窘境', author: '克莱顿·克里斯坦森', genre: '经济与社科', description: '为什么好公司也会错过颠覆式创新？答案不在懒惰，而在它们太擅长服务现有客户。', quote: '真正危险的不是失败，而是把正确的事做错。' },
+
+  { title: '三体', author: '刘慈欣', genre: '科幻', description: '一次向宇宙发出的信号，改变了人类的命运。宏大的尺度里，仍然是最基本的人性选择。', quote: '弱小和无知不是生存的障碍，傲慢才是。' },
+  { title: '你一生的故事', author: '特德·姜', genre: '科幻', description: '如果语言能改变时间感，你会怎样面对已知的离别？温柔、克制，又足够锋利。', quote: '从一开始我就知道结局，我选定了自己要走的路。' },
+  { title: '沙丘', author: '弗兰克·赫伯特', genre: '科幻', description: '沙漠、香料、宗教与帝国。它写的不只是未来，也是权力如何制造神话。', quote: '恐惧是思维杀手。' },
+  { title: '银河系漫游指南', author: '道格拉斯·亚当斯', genre: '科幻', description: '地球被拆迁、宇宙没有答案，但你仍然可以带上毛巾。荒诞是它最认真的部分。', quote: '不要恐慌。' },
+  { title: '克拉拉与太阳', author: '石黑一雄', genre: '科幻', description: '一个人工智能孩子观察人类的爱与自私。温柔的第一人称，让“何以为人”变得难答。', quote: '太阳总有办法照到我们，不管我们在哪里。' },
+
+  { title: '蛤蟆先生去看心理医生', author: '罗伯特·戴博德', genre: '心理学', description: '用童话式的咨询过程，讲清情绪、依赖与自我负责。轻，但不浅。', quote: '没有人能让你不快乐，是你自己选择了不快乐。' },
+  { title: '心流', author: '米哈里·契克森米哈赖', genre: '心理学', description: '为什么投入一件事会让人忘记时间？心流不是效率工具，而是一种生活品质。', quote: '幸福不是可以直接追求的状态，而是全神贯注投入生活的副产品。' },
+  { title: '思考，快与慢', author: '丹尼尔·卡尼曼', genre: '心理学', description: '两套思维系统如何制造偏见、错觉和自信。读完会更谨慎，也会更宽容。', quote: '我们对自己的无知视而不见。' },
+  { title: '也许你该找个人聊聊', author: '洛莉·戈特利布', genre: '心理学', description: '一个心理咨询师自己也去咨询。那些说不出口的脆弱，在双向的注视里慢慢松开。', quote: '我们都是在自己的故事里，寻找一个可以安放自己的地方。' },
+
+  { title: '佩德罗·巴拉莫', author: '胡安·鲁尔福', genre: '魔幻现实主义', description: '一个活人走进全是亡魂的村庄。时间、声音与记忆被打碎，又被重新拼成一座小镇。', quote: '我来找我的父亲。' },
+  { title: '族长的秋天', author: '加西亚·马尔克斯', genre: '魔幻现实主义', description: '一位独裁者在权力的秋天里孤独地腐烂。长句如潮水，把权力写成一场漫长的幻觉。', quote: '族长在权力中孤独地老去。' },
+  { title: '南方高速', author: '胡里奥·科塔萨尔', genre: '魔幻现实主义', description: '一场堵车让时间进入另一种秩序。日常稍微偏转，世界就露出陌生的一面。', quote: '在一条堵死的路上，时间开始另一种流动。' },
+
+  { title: '悉达多', author: '赫尔曼·黑塞', genre: '哲学', description: '一个人用一生去学习“如何活”。知识可以被传授，智慧只能自己走过。', quote: '知识可以传授，但智慧不能。' },
+  { title: '沉思录', author: '马可·奥勒留', genre: '哲学', description: '一位罗马皇帝写给自己的札记。控制能控制的，接受不能控制的，然后把今天过好。', quote: '你有控制自己心灵的力量，而不是外部事件。' },
+  { title: '苏菲的世界', author: '乔斯坦·贾德', genre: '哲学', description: '一封神秘来信，把哲学史变成一场侦探故事。适合重新找回“世界为什么是这样”的好奇。', quote: '你是谁？世界从哪里来？' },
+  { title: '禅与摩托车维修艺术', author: '罗伯特·波西格', genre: '哲学', description: '一次公路旅行，一场关于“良质”的追问。技术、艺术与生活，可以在同一双手里相通。', quote: '佛陀坐在山顶，也在摩托车的齿轮里。' },
+  { title: '瓦尔登湖', author: '亨利·戴维·梭罗', genre: '哲学', description: '在湖边独居两年，重新计算生活到底需要多少。它不是逃离，而是一次清醒的减法。', quote: '我步入丛林，因为我希望生活得有意义。' },
+
+  { title: '万物简史', author: '比尔·布莱森', genre: '科普', description: '从大爆炸到生命出现，把科学史讲成一场好玩的旅行。适合重新点燃对世界的好奇。', quote: '宇宙没有义务让你理解。' },
+  { title: '时间简史', author: '史蒂芬·霍金', genre: '科普', description: '时间有没有起点？宇宙为什么存在？用尽量少的公式，把最大的问题摊开。', quote: '宇宙的未来，藏在它最初的瞬间里。' },
+
+  { title: '苏东坡传', author: '林语堂', genre: '传记', description: '一个被一再贬谪的人，仍然把日子过成诗、酒和朋友。传记也可以是一种生活示范。', quote: '一蓑烟雨任平生。' },
+  { title: '史蒂夫·乔布斯传', author: '沃尔特·艾萨克森', genre: '传记', description: '一个偏执、迷人又难以相处的人，如何把审美和意志注入产品。不是榜样，是样本。', quote: '求知若饥，虚心若愚。' },
+  { title: '成为', author: '米歇尔·奥巴马', genre: '传记', description: '从芝加哥南城到白宫，一个女性如何在自己的节奏里成为自己。', quote: '成为，不是一个终点，而是一段持续的过程。' },
+
+  { title: '乌合之众', author: '古斯塔夫·勒庞', genre: '社会学', description: '人在群体中如何失去判断、获得情绪。读它不是为了鄙视人群，而是为了保持距离。', quote: '群体中的个人，智商会下降。' },
+  { title: '娱乐至死', author: '尼尔·波兹曼', genre: '社会学', description: '当一切都被娱乐化，公共讨论会发生什么？在短视频时代重读，格外锋利。', quote: '我们终将毁于我们所热爱的东西。' },
+  { title: '社会学的想象力', author: 'C.赖特·米尔斯', genre: '社会学', description: '把个人的烦恼放回公共结构中看。它不是让你更愤世，而是让你更清楚地理解处境。', quote: '把个人困扰放进公共议题里，才能看见结构。' }
+];
+
+const RECOMMENDATION_EXTRA = [
+  { title: '围城', author: '钱钟书', genre: '文学', description: '一座婚姻的城，也是一群知识分子进退失据的群像。机锋背后，是对人生的温柔刻薄。', quote: '婚姻是一座围城，城外的人想进去，城里的人想出来。' },
+  { title: '平凡的世界', author: '路遥', genre: '文学', description: '在黄土高原上，一群普通人用劳动、爱情和尊严抵抗命运。它的力量来自不回避生活。', quote: '生活不能等待别人来安排，要自己去争取和奋斗。' },
+  { title: '边城', author: '沈从文', genre: '文学', description: '茶峒的渡口、翠翠和一条河。故事很轻，等待很重，读完会留下很久的水声。', quote: '这个人也许永远不回来了，也许明天回来。' },
+
+  { title: '中国历代政治得失', author: '钱穆', genre: '历史', description: '用几场讲演梳理汉唐宋明清的制度得失。读制度，也是在读人如何在约束中做事。', quote: '制度必须与人事相配合，才能看出历史的真相。' },
+  { title: '史记', author: '司马迁', genre: '历史', description: '从帝王将相到游侠刺客，一部由人物构成的历史。文字有重量，也有体温。', quote: '究天人之际，通古今之变，成一家之言。' },
+  { title: '罗马人的故事', author: '盐野七生', genre: '历史', description: '从一个城邦到横跨地中海的帝国。它关心的不只是胜负，还有制度、道路和人的选择。', quote: '罗马不是一天建成的。' },
+  { title: '丝绸之路', author: '彼得·弗兰科潘', genre: '历史', description: '把世界史的中心从欧洲挪到中亚与丝路。贸易、宗教和战争，在一条路上彼此穿过。', quote: '世界的历史，是一部在丝路上彼此相遇的历史。' },
+  { title: '大分流', author: '彭慕兰', genre: '历史', description: '为什么工业革命发生在欧洲而不是中国？答案不是优劣，而是一连串偶然与条件的汇合。', quote: '欧洲的崛起并非必然，而是多重偶然的汇合。' },
+
+  { title: '贫穷的本质', author: '阿比吉特·班纳吉 / 埃斯特·迪弗洛', genre: '经济与社科', description: '用田野实验理解穷人每天的选择。贫穷不是一句道德判断，而是一组具体的约束。', quote: '贫穷不是懒惰，而是环境与信息的结果。' },
+  { title: '大转型', author: '卡尔·波兰尼', genre: '经济与社科', description: '市场不是自然长出来的，它由社会制造，也会激起社会的自我保护。理解今天的经济，值得回到这里。', quote: '市场不是自然生成的，它需要社会保护性的反向运动。' },
+  { title: '规训与惩罚', author: '米歇尔·福柯', genre: '经济与社科', description: '从监狱、学校到工厂，权力如何通过细密的规训塑造现代人。读起来不安，但很难忘记。', quote: '权力通过细密的规训，塑造了现代人的身体。' },
+  { title: '债务危机', author: '瑞·达利欧', genre: '经济与社科', description: '把债务周期拆成可以理解的机器。它不保证预测未来，但能让你少一点措手不及。', quote: '痛苦加反思，等于进步。' },
+  { title: '好的经济学', author: '阿比吉特·班纳吉 / 埃斯特·迪弗洛', genre: '经济与社科', description: '用证据回答移民、贸易和不平等。好的经济学不急着给口号，而是先承认人的复杂。', quote: '好的经济学，先承认人的复杂。' },
+
+  { title: '海伯利安', author: '丹·西蒙斯', genre: '科幻', description: '七位朝圣者走向时间之墓，各自讲一个故事。太空歌剧的外壳里，是关于爱与死亡的史诗。', quote: '在时间的尽头，仍有一个人在等待。' },
+  { title: '基地', author: '艾萨克·阿西莫夫', genre: '科幻', description: '用心理史学预测帝国的衰亡，再用一群人的选择缩短黑暗。宏大的尺度，清晰的逻辑。', quote: '暴力是无能者的最后一招。' },
+  { title: '神经漫游者', author: '威廉·吉布森', genre: '科幻', description: '赛博空间的发明现场。网络、身体与资本纠缠在一起，未来感至今没有过时。', quote: '未来已经到来，只是分布不均。' },
+  { title: '球状闪电', author: '刘慈欣', genre: '科幻', description: '一个被球状闪电改变的人生。它从微观的执念出发，最后抵达宏大的自然与命运。', quote: '在宏大的自然面前，人的执念显得既渺小又明亮。' },
+  { title: '火星救援', author: '安迪·威尔', genre: '科幻', description: '一个被留在火星的宇航员，用植物学、化学和幽默活下来。硬核，但不失轻盈。', quote: '我要用科学活下去。' },
+
+  { title: '自卑与超越', author: '阿尔弗雷德·阿德勒', genre: '心理学', description: '自卑不是缺陷，而是成长的起点。关键不在摆脱它，而在把它变成与他人的连接。', quote: '生活的意义在于对他人发生兴趣以及互助合作。' },
+  { title: '非暴力沟通', author: '马歇尔·卢森堡', genre: '心理学', description: '把指责翻译成需要，把对抗翻译成请求。它不是话术，而是一种更诚实的倾听。', quote: '当我们的语言褪去指责，爱才会显现。' },
+  { title: '亲密关系', author: '罗兰·米勒', genre: '心理学', description: '用研究拆解吸引、依恋、冲突与修复。它让亲密关系从玄学变成可以学习的能力。', quote: '亲密不是没有冲突，而是冲突之后仍愿意靠近。' },
+  { title: '影响力', author: '罗伯特·西奥迪尼', genre: '心理学', description: '互惠、承诺、社会认同与稀缺。理解这些开关，不是为了操控别人，而是为了不被轻易带走。', quote: '我们更容易答应那些我们觉得亏欠的人。' },
+  { title: '拖延心理学', author: '简·博克 / 莱诺拉·袁', genre: '心理学', description: '拖延不是懒，而是对失败、成功和控制感的复杂恐惧。先理解，再行动。', quote: '拖延不是懒，而是对失败的恐惧。' },
+  { title: '正念的奇迹', author: '一行禅师', genre: '心理学', description: '在一呼一吸之间回到当下。薄薄一本，适合在焦虑的时候反复翻开。', quote: '呼吸是连接生命与意识的桥梁。' },
+
+  { title: '迷宫中的将军', author: '加西亚·马尔克斯', genre: '魔幻现实主义', description: '一位将军沿着河流最后一次航行。权力、病痛与记忆，在热带的光线里一起腐烂。', quote: '将军在权力的迷宫里，寻找一个可以停下来的房间。' },
+  { title: '爱情和其他魔鬼', author: '加西亚·马尔克斯', genre: '魔幻现实主义', description: '一个被当作魔鬼附身的女孩，和一场无法被祝福的爱情。宗教、欲望与疯狂彼此缠绕。', quote: '爱情是一种病，也是一种救赎。' },
+  { title: '绿房子', author: '马里奥·巴尔加斯·略萨', genre: '魔幻现实主义', description: '一座绿房子串起小镇的欲望与秘密。多线叙事像一张越拉越紧的网。', quote: '绿房子是一座欲望的迷宫，也是一座小镇的良心。' },
+  { title: '城市与狗', author: '马里奥·巴尔加斯·略萨', genre: '魔幻现实主义', description: '军校的铁律、少年之间的暴力与背叛。青春并不浪漫，它更像一场生存训练。', quote: '军校的铁律之下，每个人都在学习如何活下去。' },
+  { title: '总统先生', author: '米格尔·安赫尔·阿斯图里亚斯', genre: '魔幻现实主义', description: '一个没有名字的独裁者，和一座被恐惧统治的城市。拉美魔幻现实主义的先声。', quote: '权力的孤独，比权力本身更漫长。' },
+  { title: '利图马在安第斯山', author: '马里奥·巴尔加斯·略萨', genre: '魔幻现实主义', description: '一桩失踪案，把军警、山神与印第安人的世界撞在一起。现实比神话更离奇。', quote: '山神、恐惧与暴力，在安第斯山的夜里一起醒来。' },
+  { title: '卑微的英雄', author: '马里奥·巴尔加斯·略萨', genre: '魔幻现实主义', description: '两个普通商人的生活，被一场意外推入荒诞。平凡人的尊严，藏在最难堪的选择里。', quote: '平凡人的尊严，常常藏在最不起眼的选择里。' },
+
+  { title: '理想国', author: '柏拉图', genre: '哲学', description: '什么是正义？谁适合统治？一场关于城邦与灵魂的对话，至今仍在追问。', quote: '正义不是强者的利益，而是灵魂的秩序。' },
+  { title: '查拉图斯特拉如是说', author: '弗里德里希·尼采', genre: '哲学', description: '一部诗性的哲学书。上帝死了之后，人如何成为自己，是它最尖锐的问题。', quote: '一个人必须心中仍有混沌，才能诞生一颗跳舞的星。' },
+  { title: '哲学的慰藉', author: '阿兰·德波顿', genre: '哲学', description: '用六位哲学家回应失意、焦虑和不被理解。哲学不必高冷，它可以是一种日常的安慰。', quote: '哲学不是答案，而是一种安放困惑的方式。' },
+  { title: '大问题', author: '罗伯特·所罗门', genre: '哲学', description: '从“生命的意义”到“上帝存在吗”，把哲学还原成每个人都绕不开的问题。', quote: '哲学始于一个简单的问题：为什么会有而不是无？' },
+  { title: '西方哲学史', author: '伯特兰·罗素', genre: '哲学', description: '把哲学放回政治、科学与个人的处境里。它有偏见，但绝不无聊。', quote: '哲学史是一连串对常识的重新提问。' },
+
+  { title: '自私的基因', author: '理查德·道金斯', genre: '科普', description: '从基因的视角重新看生命与利他。它不冷酷，只是换了一个尺度。', quote: '我们只是基因的生存机器。' },
+  { title: '宇宙的琴弦', author: '布赖恩·格林', genre: '科普', description: '把弦论讲成一场关于宇宙结构的探险。难懂的地方，作者都尽量留了台阶。', quote: '宇宙的深处，可能是一首振动的弦。' },
+  { title: '癌症传', author: '悉达多·穆克吉', genre: '科普', description: '一部关于癌症的传记，也是一部医学与人类恐惧的历史。厚重，但值得。', quote: '癌症不是外来者，而是我们自身细胞的一次叛变。' },
+  { title: '万物解释者', author: '兰道尔·门罗', genre: '科普', description: '只用最常见的词，解释复杂的世界。适合所有被术语挡在门外的好奇心。', quote: '用最简单的词，解释最复杂的世界。' },
+  { title: '七堂极简物理课', author: '卡洛·罗韦利', genre: '科普', description: '用七堂课讲相对论、量子与时间。短小、优美，像一封写给物理的情书。', quote: '时间不是一条均匀的河，它在引力里弯曲。' },
+  { title: '基因传', author: '悉达多·穆克吉', genre: '科普', description: '从孟德尔的豌豆到基因编辑，一部基因科学的社会史。', quote: '基因不是命运，但它写下了起点。' },
+  { title: '复杂', author: '梅拉妮·米歇尔', genre: '科普', description: '蚁群、城市、互联网和生命，如何从简单规则里长出复杂秩序。', quote: '复杂系统里，整体大于部分之和。' },
+  { title: '生命是什么', author: '埃尔温·薛定谔', genre: '科普', description: '一位物理学家追问生命的本质。薄薄一本，却影响了整个分子生物学。', quote: '生命以负熵为食。' },
+
+  { title: '邓小平时代', author: '傅高义', genre: '传记', description: '把一个人放回他的时代，也把一个时代放回一个人的选择里。理解现代中国的一把钥匙。', quote: '改革不是一句口号，而是一次次在约束中打开缝隙。' },
+  { title: '曾国藩', author: '唐浩明', genre: '传记', description: '一个资质平常的人，如何靠笨功夫、自省和耐心做成难事。', quote: '结硬寨，打呆仗。' },
+  { title: '富兰克林自传', author: '本杰明·富兰克林', genre: '传记', description: '一个印刷学徒如何成为科学家、政治家和作家。自律、好奇与实用主义的一生。', quote: '时间就是金钱。' },
+  { title: '爱因斯坦传', author: '沃尔特·艾萨克森', genre: '传记', description: '天才、时代与个人生活的复杂交织。它让相对论背后的人重新变得具体。', quote: '想象力比知识更重要。' },
+  { title: '梵高传', author: '欧文·斯通', genre: '传记', description: '一个把生命烧进画布的人。读完后，再看那些向日葵，会多一层疼。', quote: '每个人心里都有一团火，路过的人只看到烟。' },
+  { title: '奥本海默传', author: '凯·伯德 / 马丁·舍温', genre: '传记', description: '原子弹之父的荣耀与审判。科学、权力和良心，在一个人的一生里彼此撕扯。', quote: '我成了死神，世界的毁灭者。' },
+  { title: '香奈儿', author: '保罗·莫朗', genre: '传记', description: '一个从孤儿院走出的女人，如何用剪裁和意志改写时尚。', quote: '时尚易逝，风格永存。' },
+
+  { title: '区分', author: '皮埃尔·布迪厄', genre: '社会学', description: '品味不是天生的，它标记着阶层与资本。理解这一点，才能看见日常选择背后的结构。', quote: '品味不是天生的，它是社会位置的标记。' },
+  { title: '新教伦理与资本主义精神', author: '马克斯·韦伯', genre: '社会学', description: '资本主义为什么不只是赚钱，而是一套生活方式？韦伯把答案追到宗教与伦理。', quote: '资本主义精神有其宗教起源。' },
+  { title: '孤独的人群', author: '大卫·理斯曼', genre: '社会学', description: '现代人如何从“传统导向”变成“他人导向”。它解释了为什么我们如此在意别人的目光。', quote: '现代人渴望被看见，却害怕被真正了解。' },
+  { title: '工作、消费主义和新穷人', author: '齐格蒙特·鲍曼', genre: '社会学', description: '当消费成为身份，穷人如何被重新定义？一本理解当代焦虑的锋利小书。', quote: '消费社会把穷人变成了有缺陷的消费者。' },
+  { title: '社会契约论', author: '让-雅克·卢梭', genre: '社会学', description: '自由与秩序如何共存？现代政治思想的一块基石，也是不断被重新解释的经典。', quote: '人生而自由，却无往不在枷锁之中。' },
+  { title: '江村经济', author: '费孝通', genre: '社会学', description: '一座江南村庄的土地、家庭与生计。中国社会学最朴素的田野起点。', quote: '从一座村庄，看见中国社会的底层结构。' },
+  { title: '金翼', author: '林耀华', genre: '社会学', description: '两个家族的兴衰，织出一部地方社会史。它像小说，却是严肃的人类学。', quote: '一个家族的兴衰，就是一部地方社会史。' }
+];
+
+RECOMMENDATION_POOL.push(...RECOMMENDATION_EXTRA);
+
+const RECOMMENDATION_COMPLEMENT = {
+  '文学': ['历史', '哲学', '心理学'],
+  '历史': ['文学', '经济与社科', '传记'],
+  '经济与社科': ['文学', '心理学', '历史'],
+  '科幻': ['哲学', '科普', '社会学'],
+  '心理学': ['文学', '哲学', '传记'],
+  '魔幻现实主义': ['历史', '文学', '哲学'],
+  '哲学': ['科普', '文学', '历史'],
+  '科普': ['哲学', '历史', '社会学'],
+  '传记': ['历史', '文学', '心理学'],
+  '社会学': ['文学', '心理学', '历史'],
+  '未分类': ['文学', '历史', '科普']
+};
+
 const mainEl = document.getElementById('appMain');
 const navEl = document.getElementById('bottomNav');
 const modalLayer = document.getElementById('modalLayer');
@@ -101,6 +241,8 @@ const ui = {
   exploreResults: null,
   exploreLoading: false,
   exploreSearched: false,
+  recommendOffsets: { same: 0, complementary: 0 },
+  recommendSeen: { same: [], complementary: [] },
   sourcePickerTab: 'reading',
   recordDirty: false,
   activeEditorField: null,
@@ -1599,6 +1741,147 @@ window.addEventListener('beforeunload', () => {
 // 书架
 // =========================================================
 
+function recommendationKey(title) {
+  return String(title || '').toLowerCase().replace(/[《》\s·:：,，.。!！?？'"“”‘’\-—_（）()]/g, '');
+}
+
+function recommendationPair(genre, offset, owned, seen = []) {
+  const all = RECOMMENDATION_POOL.filter((item) => item.genre === genre && !owned.has(recommendationKey(item.title)));
+  const seenKeys = new Set(seen);
+  let pool = all.filter((item) => !seenKeys.has(recommendationKey(item.title)));
+  if (all.length >= 2 && pool.length < 2) return [];
+  if (pool.length < 2) {
+    pool = RECOMMENDATION_POOL.filter((item) => !owned.has(recommendationKey(item.title)) && !seenKeys.has(recommendationKey(item.title)) && item.genre !== genre);
+  }
+  if (pool.length < 2) {
+    pool = RECOMMENDATION_POOL.filter((item) => !owned.has(recommendationKey(item.title)) && item.genre !== genre);
+  }
+  if (!pool.length) return [];
+  const start = ((Number(offset) || 0) % pool.length + pool.length) % pool.length;
+  return [pool[start], pool[(start + 1) % pool.length]].filter(Boolean);
+}
+
+function recommendationPlan() {
+  const wish = state.books.filter((book) => book.status === 'wish');
+  const basis = wish.length ? wish : state.books;
+  const genreMap = new Map();
+  basis.forEach((book) => {
+    const genre = String(book.genre || '').trim() || '未分类';
+    if (!genreMap.has(genre)) genreMap.set(genre, { books: 0, notes: 0 });
+    const item = genreMap.get(genre);
+    item.books += 1;
+    item.notes += notesForBook(book.id).length;
+  });
+  const topGenre = [...genreMap.entries()]
+    .sort((a, b) => b[1].books - a[1].books || b[1].notes - a[1].notes || a[0].localeCompare(b[0], 'zh-CN'))[0]?.[0] || '文学';
+  const owned = new Set(state.books.map((book) => recommendationKey(book.title)));
+  let sameGenre = RECOMMENDATION_POOL.some((item) => item.genre === topGenre) ? topGenre : '文学';
+  if (RECOMMENDATION_POOL.filter((item) => item.genre === sameGenre && !owned.has(recommendationKey(item.title))).length < 2) {
+    sameGenre = [...new Set(RECOMMENDATION_POOL.map((item) => item.genre))]
+      .find((genre) => RECOMMENDATION_POOL.filter((item) => item.genre === genre && !owned.has(recommendationKey(item.title))).length >= 2) || sameGenre;
+  }
+  const candidates = RECOMMENDATION_COMPLEMENT[sameGenre] || ['历史', '文学', '哲学'];
+  const compGenre = candidates.find((genre) => genre !== sameGenre && RECOMMENDATION_POOL.filter((item) => item.genre === genre && !owned.has(recommendationKey(item.title))).length >= 2)
+    || candidates.find((genre) => genre !== sameGenre)
+    || '历史';
+  return {
+    sameGenre,
+    compGenre,
+    same: recommendationPair(sameGenre, ui.recommendOffsets.same, owned, ui.recommendSeen.same),
+    complementary: recommendationPair(compGenre, ui.recommendOffsets.complementary, owned, ui.recommendSeen.complementary),
+    baseLabel: wish.length ? '想读清单' : '书架'
+  };
+}
+
+function recommendationCardMarkup(item, index) {
+  return `
+    <article class="rec-card">
+      <div class="rec-card-top">
+        <span class="rec-genre">${escapeHTML(item.genre)}</span>
+        <span class="rec-index">0${index + 1}</span>
+      </div>
+      <h4>${escapeHTML(item.title)}</h4>
+      <p class="rec-author">${escapeHTML(item.author)}</p>
+      <p class="rec-desc">${escapeHTML(item.description)}</p>
+      <blockquote>“${escapeHTML(item.quote)}”</blockquote>
+    </article>
+  `;
+}
+
+function recommendationBlockMarkup(kind, plan) {
+  const same = kind === 'same';
+  const items = same ? plan.same : plan.complementary;
+  const genre = same ? plan.sameGenre : plan.compGenre;
+  const reason = same
+    ? `从你的${plan.baseLabel}里「${genre}」出发，找两本气质相近的书。`
+    : `给「${plan.sameGenre}」的阅读，开一扇「${genre}」的窗。`;
+  return `
+    <div class="shelf-rec-block" data-rec-block="${kind}" style="--rec-tone:${same ? '#2f6fed' : '#2d8f84'}">
+      <div class="rec-block-head">
+        <div class="rec-block-copy">
+          <p class="rec-kicker">${same ? '同类型' : '互补型'} · ${escapeHTML(genre)}</p>
+          <h3>${same ? '同一条河' : '另一扇窗'}</h3>
+          <p>${escapeHTML(reason)}</p>
+        </div>
+        <div class="rec-actions">
+          ${items.length ? `<button type="button" class="btn btn-ghost btn-sm" data-rec-shuffle="${kind}">${icon('refresh', 13)} 换一换</button>` : ''}
+          <button type="button" class="rec-authority-btn" data-rec-authority="${escapeHTML(genre)}">权威书单 ${icon('external', 12)}</button>
+        </div>
+      </div>
+      <div class="rec-grid">
+        ${items.length ? items.map(recommendationCardMarkup).join('') : '<div class="rec-empty">这个方向的推荐已经翻完一轮了，去「权威书单」里继续找。</div>'}
+      </div>
+    </div>
+  `;
+}
+
+function recommendationMarkup() {
+  const plan = recommendationPlan();
+  return `
+    <section class="shelf-recommend" id="shelfRecommendations" aria-labelledby="shelfRecommendTitle">
+      <div class="rec-intro">
+        <div>
+          <p class="eyebrow">Next reads</p>
+          <h2 id="shelfRecommendTitle">下一步，读什么</h2>
+          <p>从${plan.baseLabel}里长出来的两条小路：一条靠近你已经喜欢的，一条带你去没走过的地方。</p>
+        </div>
+      </div>
+      ${recommendationBlockMarkup('same', plan)}
+      ${recommendationBlockMarkup('complementary', plan)}
+    </section>
+  `;
+}
+
+function openRecommendationAuthority(genre) {
+  const value = String(genre || '文学');
+  const links = [
+    { label: '国家图书馆 · 文津图书奖', note: '权威评审书单', url: 'https://wenjin.nlc.cn/' },
+    { label: '豆瓣读书 Top 250', note: '读者长期票选', url: 'https://book.douban.com/top250' },
+    { label: '茅盾文学奖 · 维基百科', note: '长篇小说奖项', url: 'https://zh.wikipedia.org/wiki/茅盾文学奖' },
+    { label: 'Open Library', note: `搜索 ${value}`, url: `https://openlibrary.org/search?q=${encodeURIComponent(value)}` },
+    { label: 'Google Books', note: `${value} 经典`, url: `https://www.google.com/search?tbm=bks&q=${encodeURIComponent(`${value} 经典`)}` },
+    { label: 'Bing · 权威推荐书单', note: `${value} 书单`, url: `https://www.bing.com/search?q=${encodeURIComponent(`${value} 权威 推荐书单`)}` }
+  ];
+  openModal({
+    eyebrow: 'TRUSTED LISTS',
+    title: '去更权威的书单里逛逛',
+    subtitle: `给「${value}」找下一本，不急着做决定。`,
+    body: `
+      <p class="rec-authority-intro">推荐只是起点。想看得更远，可以去这些书单和资料库里继续翻。</p>
+      <div class="rec-authority-list">
+        ${links.map((link) => `
+          <a class="rec-authority-link" href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">
+            <span><strong>${escapeHTML(link.label)}</strong><em>${escapeHTML(link.note)}</em></span>
+            ${icon('external', 14)}
+          </a>
+        `).join('')}
+      </div>
+      <p class="rec-authority-help">链接会在新标签页打开；不会离开深页，也不会自动上传你的阅读数据。</p>
+    `,
+    footer: '<button type="button" class="btn btn-soft" data-close="modal">回到书架</button>'
+  });
+}
+
 function renderShelf() {
   ensureDailyMotto();
   const counts = {
@@ -1724,6 +2007,7 @@ function renderShelf() {
             </div>
           `}
         </div>
+        ${ui.shelfTab === 'wish' ? recommendationMarkup() : ''}
         <div class="shelf-foot">
           <span>${icon('book', 14)} 点击任意横栏，开始记录这本书</span>
           <span>${icon('shield', 14)} 数据仅保存在此浏览器</span>
@@ -1777,6 +2061,46 @@ function bindShelfEvents() {
 
   mainEl.querySelector('[data-edit-motto]')?.addEventListener('click', openMottoPicker);
   mainEl.querySelector('[data-shuffle-motto]')?.addEventListener('click', shuffleMotto);
+
+  mainEl.querySelector('#shelfRecommendations')?.addEventListener('click', (event) => {
+    const shuffle = event.target.closest('[data-rec-shuffle]');
+    if (shuffle) {
+      const kind = shuffle.dataset.recShuffle;
+      if (kind !== 'same' && kind !== 'complementary') return;
+      const block = mainEl.querySelector(`[data-rec-block="${kind}"]`);
+      if (!block) return;
+      const oldTitles = [...block.querySelectorAll('.rec-card h4')].map((item) => recommendationKey(item.textContent));
+      ui.recommendSeen[kind] = [...new Set([...(ui.recommendSeen[kind] || []), ...oldTitles])];
+      ui.recommendOffsets[kind] += 2;
+      block.outerHTML = recommendationBlockMarkup(kind, recommendationPlan());
+      let nextBlock = mainEl.querySelector(`[data-rec-block="${kind}"]`);
+      let nextTitles = nextBlock ? [...nextBlock.querySelectorAll('.rec-card h4')].map((item) => recommendationKey(item.textContent)) : [];
+      if (!nextTitles.length) {
+        ui.recommendSeen[kind] = [];
+        ui.recommendOffsets[kind] = 0;
+        nextBlock = mainEl.querySelector(`[data-rec-block="${kind}"]`);
+        if (nextBlock) nextBlock.outerHTML = recommendationBlockMarkup(kind, recommendationPlan());
+        const resetBlock = mainEl.querySelector(`[data-rec-block="${kind}"]`);
+        const resetHasCards = Boolean(resetBlock?.querySelector('.rec-card'));
+        if (resetHasCards) {
+          const authorityGenre = resetBlock.querySelector('[data-rec-authority]')?.dataset.recAuthority || '';
+          const note = document.createElement('div');
+          note.className = 'rec-cycle-note';
+          note.innerHTML = `这个方向已翻完一轮，回到最初推荐。更多好书请继续查看 <button type="button" data-rec-authority="${escapeHTML(authorityGenre)}">权威书单 ↗</button>`;
+          resetBlock.appendChild(note);
+        }
+        showToast(
+          resetHasCards
+            ? '这一方向的书翻完一轮，已回到最初推荐；更多好书请继续翻「权威书单」'
+            : '这个方向暂时没有可推荐的新书，请继续翻「权威书单」',
+          { type: 'info' }
+        );
+      }
+      return;
+    }
+    const authority = event.target.closest('[data-rec-authority]');
+    if (authority) openRecommendationAuthority(authority.dataset.recAuthority);
+  });
 }
 
 function updateHeroMotto(animate = false) {
@@ -5102,6 +5426,344 @@ function exploreSearchLinks(query) {
   ];
 }
 
+function mmTruncate(value, max = 16) {
+  const chars = Array.from(String(value || ''));
+  return chars.length > max ? `${chars.slice(0, max).join('')}…` : chars.join('');
+}
+
+function mmSearchUrl(query, provider = 'bing') {
+  const value = String(query || '').trim() || '阅读方法';
+  if (provider === 'douban') {
+    return `https://search.douban.com/book/subject_search?search_text=${encodeURIComponent(value)}`;
+  }
+  if (provider === 'wiki') {
+    return `https://zh.wikipedia.org/w/index.php?search=${encodeURIComponent(value)}`;
+  }
+  if (provider === 'books') {
+    return `https://www.google.com/search?tbm=bks&q=${encodeURIComponent(value)}`;
+  }
+  return `https://www.bing.com/search?q=${encodeURIComponent(value)}`;
+}
+
+function constellationData() {
+  const books = state.books || [];
+  const notes = readingNotes();
+  const thoughts = notes.filter(hasThought);
+  const minutes = totalReadingMinutes(notes);
+  const activeDays = new Set(notes.map((note) => dayKey(note.createdAt))).size;
+  const statusCounts = {
+    reading: books.filter((book) => book.status === 'reading').length,
+    wish: books.filter((book) => book.status === 'wish').length,
+    done: books.filter((book) => book.status === 'done').length
+  };
+
+  const bookRows = books.map((book) => {
+    const bookNotes = notes.filter((note) => note.bookId === book.id);
+    return {
+      book,
+      notes: bookNotes.length,
+      thoughts: bookNotes.filter(hasThought).length,
+      minutes: bookNotes.reduce((sum, note) => sum + noteMinutes(note), 0)
+    };
+  });
+  const topBooks = [...bookRows]
+    .sort((a, b) => b.notes - a.notes || b.minutes - a.minutes || a.book.title.localeCompare(b.book.title, 'zh-CN'))
+    .slice(0, 3);
+
+  const tagMap = new Map();
+  notes.forEach((note) => {
+    (note.tags || []).forEach((tag) => {
+      const value = String(tag || '').trim();
+      if (value) tagMap.set(value, (tagMap.get(value) || 0) + 1);
+    });
+  });
+  const topTags = [...tagMap.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN')).slice(0, 3);
+
+  const genreMap = new Map();
+  books.forEach((book) => {
+    const genre = String(book.genre || '').trim() || '未分类';
+    genreMap.set(genre, (genreMap.get(genre) || 0) + 1);
+  });
+  const topGenres = [...genreMap.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN')).slice(0, 3);
+
+  const authorMap = new Map();
+  books.forEach((book) => {
+    const author = String(book.author || '').trim() || '佚名';
+    if (!authorMap.has(author)) authorMap.set(author, { books: 0, notes: 0 });
+    const item = authorMap.get(author);
+    item.books += 1;
+    item.notes += notes.filter((note) => note.bookId === book.id).length;
+  });
+  const topAuthors = [...authorMap.entries()]
+    .sort((a, b) => b[1].notes - a[1].notes || b[1].books - a[1].books || a[0].localeCompare(b[0], 'zh-CN'))
+    .slice(0, 3)
+    .map(([author, item]) => [author, item.books, item.notes]);
+
+  return {
+    books,
+    notes,
+    thoughts,
+    minutes,
+    activeDays,
+    statusCounts,
+    topBooks,
+    topTags,
+    topGenres,
+    topAuthors,
+    topBook: topBooks[0]?.book || books[0] || null,
+    topTag: topTags[0]?.[0] || '',
+    topGenre: topGenres[0]?.[0] || '',
+    topAuthor: topAuthors[0]?.[0] || '',
+    genreCount: genreMap.size,
+    authorCount: authorMap.size,
+    thoughtRate: notes.length ? Math.round((thoughts.length / notes.length) * 100) : 0
+  };
+}
+
+function constellationLeaves(data) {
+  const leaves = [];
+  const push = (label, query, provider = 'bing') => {
+    if (!label || !query) return;
+    leaves.push({ label, query, provider, url: mmSearchUrl(query, provider) });
+  };
+
+  if (data.topBook) {
+    const title = data.topBook.title;
+    push(`《${mmTruncate(title, 8)}》的背景`, `${title} 创作背景 解读`, 'bing');
+    push(`《${mmTruncate(title, 8)}》的书评`, `${title} 书评`, 'douban');
+  } else {
+    push('书籍的背景', '书籍 创作背景 解读', 'bing');
+    push('书评与解读', '书评 解读', 'bing');
+  }
+
+  if (data.topTag) {
+    push(`#${mmTruncate(data.topTag, 8)} 主题书单`, `${data.topTag} 主题 书单`, 'bing');
+    push(`#${mmTruncate(data.topTag, 8)} 延伸阅读`, `${data.topTag} 相关 书籍`, 'bing');
+  } else {
+    push('阅读方法', '如何做读书笔记 方法', 'bing');
+    push('重读的方法', '如何重读一本书', 'bing');
+  }
+
+  if (data.topGenre) {
+    push(`${mmTruncate(data.topGenre, 8)} 经典`, `${data.topGenre} 经典 作品`, 'bing');
+    push(`${mmTruncate(data.topGenre, 8)} 入门`, `${data.topGenre} 入门 书籍`, 'bing');
+  } else {
+    push('经典书单', '经典 书单', 'douban');
+    push('类型入门', '书籍 类型 入门', 'bing');
+  }
+
+  if (data.topAuthor) {
+    push(`${mmTruncate(data.topAuthor, 8)} 其他作品`, `${data.topAuthor} 其他作品`, 'bing');
+    push(`${mmTruncate(data.topAuthor, 8)} 访谈`, `${data.topAuthor} 访谈`, 'bing');
+  } else {
+    push('作者访谈', '作家 访谈', 'bing');
+    push('阅读与写作', '阅读 写作 方法', 'bing');
+  }
+
+  const fallback = [
+    ['主题阅读', '主题阅读 方法', 'bing'],
+    ['人物与时代', '文学作品 人物 时代背景', 'bing'],
+    ['阅读与写作', '阅读 写作 方法', 'bing'],
+    ['书籍与电影', '书籍 改编 电影', 'bing']
+  ];
+  fallback.forEach(([label, query, provider]) => {
+    if (leaves.length < 8) push(label, query, provider);
+  });
+  return leaves.slice(0, 8);
+}
+
+function mmCurve(x1, y1, x2, y2) {
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+  return `M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+}
+
+function constellationBranches(data) {
+  const leaves = constellationLeaves(data);
+  const status = data.statusCounts;
+  const topGenre = data.topGenre || '待发现';
+  const topAuthor = data.topAuthor || '待发现';
+  return [
+    {
+      key: 'books', title: '书籍', tone: '#2f6fed',
+      count: `${data.books.length} 本`,
+      sub: `${status.reading} 在读 · ${status.wish} 想读 · ${status.done} 已读`,
+      detail: { kicker: '记录最多的书', rows: data.topBooks.length ? data.topBooks.map((row, index) => `${index + 1} ${mmTruncate(row.book.title, 10)} · ${row.notes} 条`) : ['还没有留下记录'] },
+      leaves: leaves.slice(0, 2)
+    },
+    {
+      key: 'thoughts', title: '心得', tone: '#2d8f84',
+      count: `${data.thoughts.length} 条`,
+      sub: `${data.thoughtRate}% 的记录有心得`,
+      detail: { kicker: '最常出现的标签', rows: data.topTags.length ? data.topTags.map(([tag, count]) => `#${mmTruncate(tag, 10)} · ${count}`) : ['还没有标签'] },
+      leaves: leaves.slice(2, 4)
+    },
+    {
+      key: 'genres', title: '类型', tone: '#b58945',
+      count: `${data.genreCount} 类`,
+      sub: `${mmTruncate(topGenre, 9)} 最多`,
+      detail: { kicker: '书架类型分布', rows: data.topGenres.length ? data.topGenres.map(([genre, count]) => `${mmTruncate(genre, 11)} · ${count} 本`) : ['还没有分类'] },
+      leaves: leaves.slice(4, 6)
+    },
+    {
+      key: 'authors', title: '作者', tone: '#7b68b5',
+      count: `${data.authorCount} 位`,
+      sub: `${mmTruncate(topAuthor, 9)} 最多`,
+      detail: { kicker: '作者记录分布', rows: data.topAuthors.length ? data.topAuthors.map(([author, count, notes]) => `${mmTruncate(author, 9)} · ${count} 本 · ${notes} 条`) : ['还没有作者'] },
+      leaves: leaves.slice(6, 8)
+    }
+  ];
+}
+
+function constellationSvg(data) {
+  const coords = {
+    books: { cx: 300, cy: 225, detailX: 70, detailY: 90 },
+    thoughts: { cx: 820, cy: 225, detailX: 830, detailY: 90 },
+    genres: { cx: 300, cy: 450, detailX: 70, detailY: 505 },
+    authors: { cx: 820, cy: 450, detailX: 830, detailY: 505 }
+  };
+  const clusters = constellationBranches(data).map((branch) => ({
+    ...branch,
+    ...coords[branch.key],
+    detail: { ...branch.detail, x: coords[branch.key].detailX, y: coords[branch.key].detailY }
+  }));
+
+  const links = [];
+  clusters.forEach((cluster) => {
+    links.push(`<path class="mm-link" d="${mmCurve(560, 320, cluster.cx, cluster.cy)}"/>`);
+    const detailCx = cluster.detail.x + 110;
+    const detailCy = cluster.detail.y + 39;
+    links.push(`<path class="mm-link" d="${mmCurve(cluster.cx, cluster.cy, detailCx, detailCy)}"/>`);
+    cluster.leaves.forEach((leaf, index) => {
+      const left = cluster.cx < 560;
+      const top = cluster.cy < 320;
+      const leafX = left ? 20 : 920;
+      const leafY = top ? (index === 0 ? 14 : 54) : (index === 0 ? 590 : 628);
+      links.push(`<path class="mm-link mm-link-soft" d="${mmCurve(detailCx, cluster.detail.y + (top ? 78 : 0), leafX + 90, leafY + 17)}"/>`);
+    });
+  });
+
+  const clusterMarkup = clusters.map((cluster) => {
+    const rows = cluster.detail.rows.slice(0, 3);
+    return `
+      <g class="mm-cluster" style="--mm-tone:${cluster.tone}">
+        <rect class="mm-primary-box" x="${cluster.cx - 80}" y="${cluster.cy - 29}" width="160" height="58" rx="16"/>
+        <circle class="mm-primary-dot" cx="${cluster.cx - 65}" cy="${cluster.cy - 10}" r="3.6"/>
+        <text class="mm-primary-title" x="${cluster.cx - 55}" y="${cluster.cy - 5}">${escapeHTML(cluster.title)}</text>
+        <text class="mm-primary-count" x="${cluster.cx + 67}" y="${cluster.cy - 5}" text-anchor="end">${escapeHTML(cluster.count)}</text>
+        <text class="mm-primary-sub" x="${cluster.cx - 55}" y="${cluster.cy + 16}">${escapeHTML(cluster.sub)}</text>
+      </g>
+      <g class="mm-detail" style="--mm-tone:${cluster.tone}">
+        <rect class="mm-detail-box" x="${cluster.detail.x}" y="${cluster.detail.y}" width="220" height="78" rx="13"/>
+        <text class="mm-detail-kicker" x="${cluster.detail.x + 14}" y="${cluster.detail.y + 19}">${escapeHTML(cluster.detail.kicker)}</text>
+        ${rows.map((row, index) => `
+          <circle class="mm-detail-dot" cx="${cluster.detail.x + 16}" cy="${cluster.detail.y + 38 + index * 17}" r="2.1"/>
+          <text class="mm-detail-row" x="${cluster.detail.x + 24}" y="${cluster.detail.y + 41 + index * 17}">${escapeHTML(mmTruncate(row, 21))}</text>
+        `).join('')}
+      </g>
+      ${cluster.leaves.map((leaf, index) => {
+        const left = cluster.cx < 560;
+        const top = cluster.cy < 320;
+        const leafX = left ? 20 : 920;
+        const leafY = top ? (index === 0 ? 14 : 54) : (index === 0 ? 590 : 628);
+        return `
+          <a class="mm-outer" href="${escapeHTML(leaf.url)}" target="_blank" rel="noopener noreferrer" aria-label="联网查看：${escapeHTML(leaf.label)}" title="${escapeHTML(leaf.label)}">
+            <rect class="mm-outer-box" x="${leafX}" y="${leafY}" width="180" height="34" rx="11"/>
+            <text class="mm-outer-label" x="${leafX + 11}" y="${leafY + 14}">${escapeHTML(mmTruncate(leaf.label, 17))}</text>
+            <text class="mm-outer-action" x="${leafX + 11}" y="${leafY + 27}">未发掘 · 联网 ↗</text>
+          </a>
+        `;
+      }).join('')}
+    `;
+  }).join('');
+
+  return `
+    <svg class="mm-svg" viewBox="0 0 1120 680" role="group" aria-labelledby="mmTitle mmDesc">
+      <title id="mmTitle">我的阅读星图：书籍、心得、类型、作者与尚未发掘的方向</title>
+      <desc id="mmDesc">${escapeHTML(`由 ${data.books.length} 本书、${data.notes.length} 条记录、${data.thoughts.length} 条心得生成的发散图；最外圈虚线卡片可联网搜索。`)}</desc>
+      <g class="mm-orbits" aria-hidden="true">
+        <ellipse class="mm-orbit" cx="560" cy="320" rx="410" ry="255"/>
+        <ellipse class="mm-orbit mm-orbit-soft" cx="560" cy="320" rx="285" ry="175"/>
+      </g>
+      <g class="mm-links" aria-hidden="true">${links.join('')}</g>
+      <g class="mm-center">
+        <rect class="mm-center-box" x="455" y="268" width="210" height="104" rx="28"/>
+        <text class="mm-center-eyebrow" x="560" y="294" text-anchor="middle">READING CONSTELLATION</text>
+        <text class="mm-center-title" x="560" y="318" text-anchor="middle">我的阅读星图</text>
+        <text class="mm-center-sub" x="560" y="340" text-anchor="middle">${escapeHTML(`${data.books.length} 本书 · ${data.notes.length} 条记录`)}</text>
+        <text class="mm-center-foot" x="560" y="357" text-anchor="middle">${escapeHTML(`${data.thoughts.length} 条心得 · ${formatDuration(data.minutes, true)}`)}</text>
+      </g>
+      ${clusterMarkup}
+    </svg>
+  `;
+}
+
+function constellationMobile(data) {
+  const branches = constellationBranches(data);
+  return `
+    <div class="constellation-mobile">
+      <div class="cm-center">
+        <p class="cm-eyebrow">READING CONSTELLATION</p>
+        <strong>我的阅读星图</strong>
+        <span>${data.books.length} 本书 · ${data.notes.length} 条记录</span>
+        <em>${data.thoughts.length} 条心得 · ${formatDuration(data.minutes, true)}</em>
+      </div>
+      <div class="cm-branches">
+        ${branches.map((branch) => `
+          <section class="cm-branch" style="--mm-tone:${branch.tone}">
+            <div class="cm-branch-head">
+              <span class="cm-dot"></span>
+              <strong>${escapeHTML(branch.title)}</strong>
+              <em>${escapeHTML(branch.count)}</em>
+            </div>
+            <p>${escapeHTML(branch.sub)}</p>
+            <div class="cm-rows">
+              ${branch.detail.rows.slice(0, 3).map((row) => `<span><i></i>${escapeHTML(mmTruncate(row, 23))}</span>`).join('')}
+            </div>
+            <div class="cm-leaves">
+              ${branch.leaves.map((leaf) => `
+                <a class="cm-leaf" href="${escapeHTML(leaf.url)}" target="_blank" rel="noopener noreferrer" aria-label="联网查看：${escapeHTML(leaf.label)}">
+                  <span>${escapeHTML(mmTruncate(leaf.label, 18))}</span><em>联网 ↗</em>
+                </a>
+              `).join('')}
+            </div>
+          </section>
+        `).join('')}
+      </div>
+      <p class="cm-hint">外圈虚线 = 尚未发掘；点击即可联网查看。</p>
+    </div>
+  `;
+}
+
+function constellationMarkup() {
+  const data = constellationData();
+  return `
+    <section class="explore-constellation" aria-labelledby="constellationTitle">
+      <div class="constellation-head">
+        <div>
+          <p class="eyebrow">Reading constellation</p>
+          <h2 id="constellationTitle">你的阅读星图</h2>
+          <p>把书架、心得和阅读时间摊开成一幅图。外圈的虚线，是你还没读到的方向。</p>
+        </div>
+        <div class="constellation-kpis" aria-label="阅读概览">
+          <span><strong>${data.books.length}</strong>本书</span>
+          <span><strong>${data.notes.length}</strong>条记录</span>
+          <span><strong>${data.thoughts.length}</strong>条心得</span>
+          <span><strong>${data.activeDays}</strong>个阅读日</span>
+        </div>
+      </div>
+      <div class="constellation-scroll" tabindex="0" aria-label="阅读星图；外圈虚线卡片可联网查看">
+        <div class="constellation-canvas">${constellationSvg(data)}</div>
+      </div>
+      ${constellationMobile(data)}
+      <div class="constellation-foot">
+        <span>外圈虚线：尚未发掘的相关方向</span>
+        <span>点击任意虚线卡片，联网查看 ↗</span>
+      </div>
+    </section>
+  `;
+}
+
 function renderExplorePage() {
   const readingBooks = state.books.filter((b) => b.status === 'reading');
   const resourceBooks = (readingBooks.length ? readingBooks : state.books).slice(0, 3);
@@ -5155,6 +5817,8 @@ function renderExplorePage() {
           ${suggestions.map((suggestion) => `<button type="button" class="suggest-chip" data-explore-suggest="${escapeHTML(suggestion)}">${escapeHTML(suggestion)}</button>`).join('')}
         </div>
       </section>
+
+      ${constellationMarkup()}
 
       <section class="explore-search-panel" id="exploreResultsPanel" ${ui.exploreSearched ? '' : 'hidden'}>
         <div class="explore-search-head">
