@@ -8,7 +8,7 @@
 
 const STORAGE_KEY = 'shenye.reader.state.v1';
 const LEGACY_STORAGE_KEY = 'shiye.reader.state.v1';
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '3.0.0';
 const FONT_SIZE_MIN = 14;
 const FONT_SIZE_MAX = 20;
 const FONT_SIZE_DEFAULT = 16;
@@ -19,6 +19,7 @@ const FONT_SIZE_PRESETS = [
   { key: 'lg', label: '大', px: 18.5 }
 ];
 const SENTENCE_GROUP_ID = 'grp-sentence-library';
+const SYNC_PREFIX = 'shenye3-';
 const SENTENCE_GROUP_NAME = '句子库';
 const DEFAULT_HOME_SENTENCE = '把读过的句子，留给明天的自己。';
 const SENTENCE_IDEAS = [
@@ -211,6 +212,41 @@ const RECOMMENDATION_COMPLEMENT = {
   '未分类': ['文学', '历史', '科普']
 };
 
+const OCR_DEMO_TEXT = '我们读过的每一页，都会在某个时刻重新亮起来。';
+const AI_OCR_ENDPOINT = ''; // 接入 AI OCR 时填入后端地址，保持返回结构不变
+const AI_OCR_ADAPTER = {
+  endpoint: AI_OCR_ENDPOINT,
+  async recognize({ imageDataUrl, fileName = '' }) {
+    if (!this.endpoint) throw new Error('AI OCR 接口尚未配置');
+    const response = await fetch(this.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: imageDataUrl, fileName })
+    });
+    if (!response.ok) throw new Error(`AI OCR 请求失败：${response.status}`);
+    const result = await response.json();
+    return {
+      text: String(result.text || '').trim(),
+      confidence: Number(result.confidence) || 0,
+      engine: result.engine || 'ai',
+      needsReview: true
+    };
+  }
+};
+const OCR_ADAPTER = {
+  engine: 'demo',
+  async recognize(input = {}) {
+    if (AI_OCR_ENDPOINT) return AI_OCR_ADAPTER.recognize(input);
+    await new Promise((resolve) => setTimeout(resolve, 850));
+    return {
+      text: OCR_DEMO_TEXT,
+      confidence: 0.86,
+      engine: 'demo',
+      needsReview: true
+    };
+  }
+};
+
 const mainEl = document.getElementById('appMain');
 const navEl = document.getElementById('bottomNav');
 const modalLayer = document.getElementById('modalLayer');
@@ -222,6 +258,7 @@ const modalFooter = document.getElementById('modalFooter');
 const toastHost = document.getElementById('toastHost');
 const inlineImagePicker = document.getElementById('inlineImagePicker');
 const backupPicker = document.getElementById('backupPicker');
+const ocrPicker = document.getElementById('ocrPicker');
 
 let state = null;
 const ui = {
@@ -248,9 +285,13 @@ const ui = {
   activeEditorField: null,
   lastModalFocus: null,
   pendingInlineImageField: null,
+  ocrTargetField: 'excerpt',
   savedSelections: {}
 };
 let modalDismissHandler = null;
+let syncPeer = null;
+let syncConn = null;
+let syncLoadPromise = null;
 let persistTimer = null;
 let draftTimer = null;
 let dailyMottoTimer = null;
@@ -282,6 +323,7 @@ const ICONS = {
   chevronRight: '<path d="m9 5 7 7-7 7"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
   image: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.6"/><path d="m4 17 4.5-4 3.5 3 3-2.5 5 4"/>',
+  camera: '<path d="M4.5 7.5h3l1.4-2h6.2l1.4 2h3v11h-15z"/><circle cx="12" cy="13" r="3.2"/><path d="M8 10.5h.01"/>',
   undo: '<path d="M9 7 4 12l5 5"/><path d="M4 12h9.2a5.8 5.8 0 0 1 5.8 5.8V19"/>',
   redo: '<path d="m15 7 5 5-5 5"/><path d="M20 12h-9.2A5.8 5.8 0 0 0 5 17.8V19"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/>',
@@ -1692,6 +1734,7 @@ function topbarMarkup(right = '') {
       ${brandMarkup()}
       <div class="topbar-right">
         <span class="topbar-date">${now.getFullYear()}.${pad2(now.getMonth() + 1)}.${pad2(now.getDate())} <strong>· ${['周日', '周一', '周二', '周三', '周四', '周五', '周六'][now.getDay()]}</strong></span>
+        ${window.SHENYE_MOBILE_ENTRY ? `<button type="button" class="btn btn-ghost btn-sm" data-open-device-sync>${icon('refresh', 14)} 同步</button>` : ''}
         ${right}
       </div>
     </header>
@@ -1707,12 +1750,25 @@ function statusPill(book) {
 
 function init() {
   state = loadState();
+  if (window.SHENYE_MOBILE_ENTRY) document.documentElement.classList.add('mobile-entry');
   applyPreferences();
   buildNav();
   updateDocumentTitle();
   renderShelf();
   scheduleDailyMottoTick();
   persistState(true);
+
+  document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('[data-open-device-sync]');
+    if (!trigger) return;
+    event.preventDefault();
+    openDeviceSyncModal();
+  });
+
+  const syncParam = new URLSearchParams(location.search).get('sync');
+  if (syncParam) {
+    setTimeout(() => openDeviceSyncModal('join', syncParam), 360);
+  }
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -3263,6 +3319,7 @@ function editorBlockMarkup(field, label, en, placeholder, content) {
         </label>
         <span class="toolbar-divider"></span>
         <button type="button" class="tool-btn" data-insert-image title="插入图片" aria-label="插入图片">${icon('image', 16)}</button>
+        ${field === 'excerpt' ? `<button type="button" class="tool-btn tool-ocr" data-ocr-capture title="拍照识字" aria-label="拍照识字">${icon('camera', 16)}<span>拍照识字</span></button>` : ''}
         <button type="button" class="tool-btn" data-clear-format title="清除格式" aria-label="清除格式">${icon('eraser', 16)}</button>
         <span class="toolbar-divider"></span>
         <button type="button" class="tool-btn" data-undo title="撤回 (Ctrl+Z)" aria-label="撤回" disabled>${icon('undo', 16)}</button>
@@ -3411,6 +3468,16 @@ function setupRichEditor(editor) {
     inlineImagePicker.click();
   });
 
+  block.querySelector('[data-ocr-capture]')?.addEventListener('click', () => {
+    if (!ocrPicker) {
+      showToast('当前页面没有拍照入口，请刷新后重试', { type: 'error' });
+      return;
+    }
+    ui.ocrTargetField = editor.dataset.field || 'excerpt';
+    ocrPicker.value = '';
+    ocrPicker.click();
+  });
+
   block.querySelector('[data-clear-format]')?.addEventListener('click', () => {
     restoreSelection();
     runCommand('removeFormat');
@@ -3531,6 +3598,122 @@ inlineImagePicker.addEventListener('change', async (event) => {
   ui.pendingInlineImageField = null;
   if (editor) await insertImageIntoEditor(editor, file);
   inlineImagePicker.value = '';
+});
+
+function makeScanPreview(dataUrl) {
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const ratio = Math.min(1, 1600 / Math.max(image.width, image.height));
+        canvas.width = Math.max(1, Math.round(image.width * ratio));
+        canvas.height = Math.max(1, Math.round(image.height * ratio));
+        const ctx = canvas.getContext('2d');
+        ctx.filter = 'grayscale(1) contrast(1.12) brightness(1.03)';
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.86));
+      } catch (_) {
+        resolve(dataUrl);
+      }
+    };
+    image.onerror = () => resolve(dataUrl);
+    image.src = dataUrl;
+  });
+}
+
+function insertOcrText(text) {
+  const value = String(text || '').trim();
+  if (!value) return;
+  const field = ui.ocrTargetField || 'excerpt';
+  const editor = mainEl.querySelector(`.rich-editor[data-field="${field}"]`);
+  if (!editor) {
+    showToast('找不到摘录编辑区，请重新打开记录页', { type: 'error' });
+    return;
+  }
+  if (richTextIsEmpty(editor.innerHTML)) editor.innerHTML = '';
+  value.split(/\n+/).map((line) => line.trim()).filter(Boolean).forEach((line) => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = line;
+    editor.appendChild(paragraph);
+  });
+  refreshEditorEmpty(editor);
+  editor.__toolbarCommit?.();
+  editor.__updateCount?.();
+  markRecordDirty();
+  scheduleDraftSave();
+  closeModal();
+  showToast('识别文字已插入摘录，请校对后再保存', { type: 'success' });
+  setTimeout(() => editor.focus({ preventScroll: true }), 120);
+}
+
+async function openOcrCapture(file) {
+  if (!file || !String(file.type || '').startsWith('image/')) {
+    showToast('请选择一张图片', { type: 'info' });
+    return;
+  }
+  const field = ui.ocrTargetField || 'excerpt';
+  let raw = '';
+  try {
+    raw = await compressImage(file, 1600, 0.9);
+  } catch (err) {
+    showToast(err.message || '图片读取失败', { type: 'error' });
+    return;
+  }
+  const preview = await makeScanPreview(raw);
+  openModal({
+    eyebrow: 'CAMERA · OCR',
+    title: '拍照识字',
+    subtitle: '把纸页上的句子拍下来，识别结果会插入摘录；保存前可以修改。',
+    body: `
+      <div class="ocr-layout">
+        <div class="ocr-photo">
+          <img id="ocrPreview" src="${preview}" alt="待识别的书页预览">
+          <span class="ocr-photo-badge">灰度 · 对比度预处理</span>
+        </div>
+        <div class="ocr-side">
+          <div class="ocr-status" id="ocrStatus"><span class="spinner"></span> 正在准备识别…</div>
+          <label class="ocr-label" for="ocrText">识别结果 <span class="pill pill-muted">演示</span></label>
+          <textarea id="ocrText" rows="8" disabled placeholder="识别结果会出现在这里…"></textarea>
+          <p class="ocr-help">当前使用本地演示识别；接入 AI OCR 后保持同一返回结构即可。识别文字一定要校对。</p>
+        </div>
+      </div>
+    `,
+    footer: `
+      <button type="button" class="btn btn-ghost" data-close="modal">取消</button>
+      <button type="button" class="btn btn-primary" id="ocrInsert" disabled>插入摘录</button>
+    `,
+    onOpen: async (root) => {
+      const textarea = root.querySelector('#ocrText');
+      const status = root.querySelector('#ocrStatus');
+      const insert = root.querySelector('#ocrInsert');
+      textarea.addEventListener('input', () => {
+        insert.disabled = !textarea.value.trim();
+      });
+      insert.addEventListener('click', () => insertOcrText(textarea.value));
+      try {
+        const result = await OCR_ADAPTER.recognize({ imageDataUrl: preview, fileName: file.name, field });
+        textarea.disabled = false;
+        textarea.value = result.text || '';
+        insert.disabled = !textarea.value.trim();
+        status.className = 'ocr-status is-done';
+        const engine = result.engine === 'ai' ? 'AI OCR' : '演示识别';
+        status.innerHTML = `${icon('check', 14)} ${engine}完成${result.confidence ? ` · 置信度 ${Math.round(result.confidence * 100)}%` : ''} · 请校对`;
+        textarea.focus({ preventScroll: true });
+      } catch (err) {
+        status.className = 'ocr-status is-error';
+        status.textContent = err.message || '识别失败，请重试';
+        textarea.disabled = false;
+      }
+    }
+  });
+}
+
+ocrPicker?.addEventListener('change', async (event) => {
+  const file = event.target.files?.[0];
+  ocrPicker.value = '';
+  if (!file) return;
+  await openOcrCapture(file);
 });
 
 function renderTagChips(tags) {
@@ -6021,6 +6204,259 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function ensurePeerLoaded() {
+  if (window.Peer) return Promise.resolve();
+  if (syncLoadPromise) return syncLoadPromise;
+  syncLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    script.async = true;
+    script.onload = () => window.Peer ? resolve() : reject(new Error('同步组件加载失败'));
+    script.onerror = () => reject(new Error('同步组件加载失败，请联网后重试'));
+    document.head.appendChild(script);
+  }).catch((err) => {
+    syncLoadPromise = null;
+    throw err;
+  });
+  return syncLoadPromise;
+}
+
+function normalizeSyncCode(value) {
+  let code = String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.startsWith('SHENYE3')) code = code.slice(7);
+  return code.slice(0, 6);
+}
+
+function randomSyncCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+}
+
+function syncMobileUrl(code) {
+  if (location.protocol === 'file:') return '';
+  return `${new URL('mobile.html', location.href).href}?sync=${encodeURIComponent(code)}`;
+}
+
+function setSyncStatus(message, type = '') {
+  const el = document.querySelector('#syncStatus');
+  if (!el) return;
+  el.className = `sync-status${type ? ` is-${type}` : ''}`;
+  el.innerHTML = message;
+}
+
+function destroyDeviceSync() {
+  try { syncConn?.close(); } catch (_) {}
+  try { syncPeer?.destroy(); } catch (_) {}
+  syncConn = null;
+  syncPeer = null;
+}
+
+function deviceSyncMarkup() {
+  return `
+    <div class="device-sync">
+      <p class="device-sync-intro">两台设备同时打开深页，用 6 位同步码点对点交换书架、笔记和句子库。数据由浏览器直接传输，不经过云端，也不会存放在第三方服务器。</p>
+      <div class="sync-cards">
+        <section class="sync-card">
+          <span class="sync-card-kicker">COMPUTER</span>
+          <h3>在电脑上生成同步码</h3>
+          <p>点击生成后，把这 6 位码或手机链接交给手机端。</p>
+          <button type="button" class="btn btn-primary btn-sm" data-sync-create>${icon('refresh', 14)} 生成同步码</button>
+          <div class="sync-host-result" id="syncHostResult" hidden>
+            <span class="sync-code-label">同步码</span>
+            <strong class="sync-code" id="syncCodeValue">------</strong>
+            <div class="sync-link-row" id="syncLinkRow" hidden>
+              <input id="syncLinkInput" readonly aria-label="手机同步链接">
+              <button type="button" class="btn btn-ghost btn-sm" data-sync-copy>复制链接</button>
+            </div>
+            <p class="sync-host-hint">手机端也可以打开 <code>mobile.html</code>，输入这 6 位码。</p>
+          </div>
+        </section>
+        <section class="sync-card">
+          <span class="sync-card-kicker">PHONE</span>
+          <h3>在手机上连接</h3>
+          <p>输入电脑上显示的 6 位同步码，双方会交换当前数据。</p>
+          <div class="sync-join-row">
+            <input id="syncCodeInput" type="text" maxlength="20" autocomplete="one-time-code" placeholder="ABC123" aria-label="输入同步码">
+            <button type="button" class="btn btn-soft btn-sm" data-sync-join>连接</button>
+          </div>
+          <p class="sync-host-hint">首次连接建议两端各先备份一次。</p>
+        </section>
+      </div>
+      <div class="sync-status" id="syncStatus">等待操作</div>
+      <p class="sync-privacy">${icon('shield', 13)} 同步只在两台在线设备之间发生；关闭弹窗后连接会断开。</p>
+      <p class="sync-privacy sync-demo-note">${icon('sparkles', 13)} 3.0 演示版：点对点同步依赖 PeerJS 公共信令服务；后续可替换为你的私有信令 / 云端账号同步。</p>
+    </div>
+  `;
+}
+
+function attachSyncConnection(conn) {
+  syncConn = conn;
+  conn.on('open', () => {
+    setSyncStatus('已连接，正在交换书架与笔记…', 'working');
+    try {
+      const payload = { books: state.books, notes: state.notes, groups: state.groups, profile: state.profile };
+      const text = JSON.stringify(payload);
+      if (text.length > 4.5 * 1024 * 1024) throw new Error('数据太大，请先分别备份后改用 JSON 文件同步');
+      conn.send({ type: 'snapshot', payload });
+    } catch (err) {
+      setSyncStatus(err.message || '发送失败', 'error');
+    }
+  });
+  conn.on('data', (message) => {
+    if (!message || typeof message !== 'object') return;
+    if (message.type === 'snapshot') {
+      try {
+        const result = mergeSyncPayload(message.payload);
+        setSyncStatus(`${icon('check', 14)} 已合并 ${result.books} 本书、${result.notes} 条笔记。可以关闭窗口。`, 'done');
+        showToast('手机与电脑的数据已合并', { type: 'success' });
+        conn.send({ type: 'ack' });
+      } catch (err) {
+        setSyncStatus(err.message || '数据合并失败', 'error');
+      }
+    } else if (message.type === 'ack') {
+      setSyncStatus('同步完成，两端数据已合并。', 'done');
+    }
+  });
+  conn.on('error', (err) => setSyncStatus(`连接出错：${err?.message || '请重试'}`, 'error'));
+  conn.on('close', () => setSyncStatus('连接已断开', 'muted'));
+}
+
+async function createDeviceSyncHost() {
+  try {
+    await ensurePeerLoaded();
+    destroyDeviceSync();
+    const code = randomSyncCode();
+    syncPeer = new window.Peer(`${SYNC_PREFIX}${code.toLowerCase()}`);
+    setSyncStatus('正在建立同步房间…', 'working');
+    syncPeer.on('open', () => {
+      const hostResult = document.querySelector('#syncHostResult');
+      const codeEl = document.querySelector('#syncCodeValue');
+      const linkRow = document.querySelector('#syncLinkRow');
+      const linkInput = document.querySelector('#syncLinkInput');
+      if (codeEl) codeEl.textContent = code;
+      if (hostResult) hostResult.hidden = false;
+      const url = syncMobileUrl(code);
+      if (url && linkRow && linkInput) {
+        linkInput.value = url;
+        linkRow.hidden = false;
+      }
+      setSyncStatus('房间已建立，等待手机连接…', 'working');
+    });
+    syncPeer.on('connection', attachSyncConnection);
+    syncPeer.on('error', (err) => setSyncStatus(`同步房间出错：${err?.message || err?.type || '请重试'}`, 'error'));
+  } catch (err) {
+    setSyncStatus(err.message || '无法启动同步', 'error');
+  }
+}
+
+async function joinDeviceSync(value) {
+  const code = normalizeSyncCode(value || document.querySelector('#syncCodeInput')?.value);
+  if (code.length !== 6) {
+    setSyncStatus('请输入完整的 6 位同步码', 'error');
+    return;
+  }
+  try {
+    await ensurePeerLoaded();
+    destroyDeviceSync();
+    syncPeer = new window.Peer();
+    setSyncStatus('正在连接电脑…', 'working');
+    syncPeer.on('open', () => {
+      const conn = syncPeer.connect(`${SYNC_PREFIX}${code.toLowerCase()}`, { reliable: true });
+      attachSyncConnection(conn);
+    });
+    syncPeer.on('error', (err) => setSyncStatus(`连接失败：${err?.message || err?.type || '请检查同步码'}`, 'error'));
+  } catch (err) {
+    setSyncStatus(err.message || '无法启动同步', 'error');
+  }
+}
+
+function mergeSyncPayload(remote) {
+  if (!remote || !Array.isArray(remote.books) || !Array.isArray(remote.notes)) {
+    throw new Error('同步数据格式不正确');
+  }
+  const books = state.books.slice();
+  const bookIds = new Set(books.map((book) => book.id));
+  remote.books.forEach((raw) => {
+    if (!raw || !raw.id || bookIds.has(raw.id)) return;
+    books.push(raw);
+    bookIds.add(raw.id);
+  });
+
+  const notes = state.notes.slice();
+  const noteIndex = new Map(notes.map((note, index) => [note.id, index]));
+  remote.notes.forEach((raw) => {
+    if (!raw || !raw.id) return;
+    const index = noteIndex.get(raw.id);
+    if (index === undefined) {
+      noteIndex.set(raw.id, notes.length);
+      notes.push(raw);
+      return;
+    }
+    const local = notes[index];
+    const localTime = new Date(local.updatedAt || local.createdAt || 0).getTime();
+    const remoteTime = new Date(raw.updatedAt || raw.createdAt || 0).getTime();
+    if (remoteTime > localTime) notes[index] = raw;
+  });
+
+  const groups = state.groups.slice();
+  const groupIds = new Set(groups.map((group) => group.id));
+  (Array.isArray(remote.groups) ? remote.groups : []).forEach((raw) => {
+    if (raw && raw.id && !groupIds.has(raw.id)) {
+      groups.push(raw);
+      groupIds.add(raw.id);
+    }
+  });
+
+  const merged = normalizeState({ ...state, books, notes, groups });
+  merged.notes.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  state = merged;
+  persistState(true);
+  renderCurrentPage();
+  return { books: state.books.length, notes: state.notes.length };
+}
+
+function copySyncLink() {
+  const input = document.querySelector('#syncLinkInput');
+  const value = input?.value || '';
+  if (!value) return;
+  const done = () => showToast('手机链接已复制');
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(value).then(done).catch(() => {
+      input.select();
+      document.execCommand('copy');
+      done();
+    });
+  } else {
+    input.select();
+    document.execCommand('copy');
+    done();
+  }
+}
+
+function openDeviceSyncModal(mode = 'host', prefill = '') {
+  destroyDeviceSync();
+  openModal({
+    eyebrow: 'DEVICE SYNC',
+    title: '手机 / 电脑同步',
+    subtitle: '同一时间在线，两台设备直接交换书架与笔记。',
+    body: deviceSyncMarkup(),
+    footer: '<button type="button" class="btn btn-soft" data-close="modal">关闭</button>',
+    size: 'wide',
+    onOpen: (root) => {
+      const input = root.querySelector('#syncCodeInput');
+      if (prefill) input.value = normalizeSyncCode(prefill);
+      root.querySelector('[data-sync-create]')?.addEventListener('click', createDeviceSyncHost);
+      root.querySelector('[data-sync-join]')?.addEventListener('click', () => joinDeviceSync(input.value));
+      root.querySelector('[data-sync-copy]')?.addEventListener('click', copySyncLink);
+      input?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') joinDeviceSync(input.value);
+      });
+      if (mode === 'join' && prefill) setTimeout(() => joinDeviceSync(prefill), 260);
+    },
+    onDismiss: destroyDeviceSync
+  });
+}
+
 function renderProfilePage() {
   const totalMinutes = totalReadingMinutes();
   const booksRead = state.books.filter((b) => b.status === 'done').length;
@@ -6122,6 +6558,21 @@ function renderProfilePage() {
             <div class="storage-meter-track"><i style="--storage:${storagePercent}%"></i></div>
           </div>
           <p class="privacy-line">${icon('shield', 13)} 深页不上传你的任何文字。图片会自动压缩；重要数据建议定期导出 JSON 备份。</p>
+        </section>
+
+        <section class="settings-card">
+          <div class="settings-card-head">
+            <div class="settings-title">
+              <span class="settings-icon">${icon('refresh', 18)}</span>
+              <div><h2>手机 / 电脑同步</h2><p class="settings-card-sub">让两台设备共享同一间书房</p></div>
+            </div>
+          </div>
+          <p class="sync-card-copy">在同一时间打开电脑和手机，用 6 位同步码点对点交换书架与笔记；数据不经过云端，也不会留在第三方服务器。</p>
+          <div class="sync-card-actions">
+            <button type="button" class="btn btn-soft btn-sm" data-open-device-sync>${icon('refresh', 14)} 生成 / 输入同步码</button>
+            <a class="btn btn-ghost btn-sm" href="mobile.html" target="_blank" rel="noopener">${icon('external', 14)} 打开手机版</a>
+          </div>
+          <p class="sync-card-note">手机版地址：同一站点的 <code>mobile.html</code>。首次同步前建议先备份数据。</p>
         </section>
 
         <section class="settings-card">

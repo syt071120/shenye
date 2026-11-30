@@ -4947,3 +4947,189 @@ html[data-theme="paper"] {
   .rec-grid { grid-template-columns: 1fr; }
   .rec-card { padding: 13px 13px 13px 16px; }
 }
+
+
+/* ---------- 3.0 拍照识字 ---------- */
+
+.tool-ocr {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  padding: 0 8px;
+}
+.tool-ocr span { font-family: var(--sans); font-size: .58rem; font-weight: 600; }
+.tool-ocr svg { width: 15px; height: 15px; }
+.ocr-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.ocr-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, var(--surface-soft), var(--surface-blue));
+  overflow: hidden;
+}
+.ocr-photo img {
+  display: block;
+  width: 100%;
+  max-height: 430px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+}
+.ocr-photo-badge {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: rgba(9, 25, 50, .68);
+  color: #fff;
+  font-size: .55rem;
+  letter-spacing: .04em;
+  backdrop-filter: blur(8px);
+}
+.ocr-side { min-width: 0; }
+.ocr-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: .68rem;
+  line-height: 1.5;
+}
+.ocr-status svg { width: 14px; height: 14px; flex: none; }
+.ocr-status.is-done { border-color: rgba(23, 123, 103, .25); background: var(--success-soft); color: var(--success); }
+.ocr-status.is-error { border-color: rgba(194, 65, 75, .25); background: var(--danger-soft); color: var(--danger); }
+.ocr-side .spinner { width: 12px; height: 12px; border-width: 2px; }
+.ocr-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 13px 0 6px;
+  color: var(--ink-2);
+  font-size: .72rem;
+  font-weight: 600;
+}
+.ocr-side textarea {
+  width: 100%;
+  min-height: 190px;
+  padding: 11px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font: .76rem/1.8 var(--sans);
+  outline: none;
+  resize: vertical;
+}
+.ocr-side textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ocr-side textarea:disabled { color: var(--muted); background: var(--surface-soft); }
+.ocr-help {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: .62rem;
+  line-height: 1.65;
+}
+
+/* ---------- 3.0 设备同步 ---------- */
+
+.sync-card-copy { margin: 0 0 11px; color: var(--muted); font-size: .7rem; line-height: 1.75; }
+.sync-card-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.sync-card-note { margin: 9px 0 0; color: var(--muted); font-size: .6rem; line-height: 1.65; }
+.sync-card-note code { padding: 1px 4px; border-radius: 4px; background: var(--surface-soft); font-size: .58rem; }
+.device-sync-intro { margin: 0 0 14px; color: var(--muted); font-size: .74rem; line-height: 1.75; }
+.sync-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.sync-card {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface-soft);
+}
+.sync-card-kicker { color: var(--accent); font-size: .52rem; font-weight: 700; letter-spacing: .13em; }
+.sync-card h3 { margin: 5px 0 5px; font-family: var(--serif); font-size: 1rem; font-weight: 600; }
+.sync-card p { margin: 0 0 10px; color: var(--muted); font-size: .64rem; line-height: 1.65; }
+.sync-host-result { margin-top: 12px; padding-top: 11px; border-top: 1px dashed var(--line-strong); }
+.sync-code-label { display: block; color: var(--muted); font-size: .55rem; letter-spacing: .1em; }
+.sync-code {
+  display: block;
+  margin: 3px 0 8px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 1.65rem;
+  letter-spacing: .18em;
+}
+.sync-link-row { display: flex; gap: 5px; }
+.sync-link-row[hidden] { display: none; }
+.sync-link-row input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .58rem;
+}
+.sync-host-hint { margin: 7px 0 0; color: var(--muted); font-size: .57rem; line-height: 1.6; }
+.sync-join-row { display: flex; gap: 6px; }
+.sync-join-row input {
+  flex: 1;
+  min-width: 0;
+  height: 39px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 1rem/1 var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  outline: none;
+}
+.sync-join-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.sync-status {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  margin-top: 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: .68rem;
+  line-height: 1.5;
+}
+.sync-status.is-working { color: var(--accent); border-color: rgba(var(--accent-rgb), .25); background: var(--accent-soft); }
+.sync-status.is-done { color: var(--success); border-color: rgba(23, 123, 103, .25); background: var(--success-soft); }
+.sync-status.is-error { color: var(--danger); border-color: rgba(194, 65, 75, .25); background: var(--danger-soft); }
+.sync-privacy { display: flex; align-items: flex-start; gap: 6px; margin: 9px 0 0; color: var(--muted); font-size: .6rem; line-height: 1.65; }
+.sync-privacy svg { width: 13px; height: 13px; flex: none; margin-top: 1px; }
+.sync-demo-note { color: var(--muted-2); }
+
+@media (max-width: 700px) {
+  .ocr-layout { grid-template-columns: 1fr; gap: 13px; }
+  .ocr-photo { min-height: 190px; }
+  .ocr-photo img { max-height: 300px; }
+  .ocr-side textarea { min-height: 150px; }
+  .sync-cards { grid-template-columns: 1fr; }
+  .sync-card { padding: 13px; }
+  .sync-code { font-size: 1.45rem; }
+  .tool-ocr span { font-size: .55rem; }
+}
